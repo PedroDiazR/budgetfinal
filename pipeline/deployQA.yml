@@ -125,3 +125,8 @@ stages:
                   --name $(WebAppFrontNameContainersQA) \
                   --resource-group $(ResourceGroupName) \
                   --settings API_URL="$(API_URL_QA)" WEBSITES_PORT=3000
+
+                echo "Current container config for FRONT QA:"
+                az webapp config container show \
+                --name $(WebAppFrontNameContainersQA) \
+                --resource-group $(ResourceGroupName)
