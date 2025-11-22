@@ -1,0 +1,66 @@
+stages:
+  - stage: DeployQA
+    displayName: 'Deploy Container on QA environment'
+    dependsOn: DockerBuildAndPush
+    condition: succeeded()
+    jobs:
+      #----------------------------------------------------------
+      # JOB 1: Deploy Images to App Service (QA)
+      #----------------------------------------------------------
+      - job: DeployImagesToAppServiceQA
+        displayName: 'Desplegar Imagenes de API y Front en Azure App Service (QA)'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          #------------------------------------------------------
+          # DEPLOY DOCKER API IMAGE TO AZURE APP SERVICE (QA)
+          #------------------------------------------------------
+          - task: AzureCLI@2
+            displayName: 'Verificar y crear el recurso Azure App Service para API (QA) si no existe'
+            inputs:
+              azureSubscription: '$(ConnectedServiceName)'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                if ! az webapp list --query "[?name=='$(WebAppApiNameContainersQA)' && resourceGroup=='$(ResourceGroupName)'] | length(@)" -o tsv | grep -q '^1$'; then
+                  echo "El App Service para API QA no existe. Creando..."
+                  az webapp create --resource-group $(ResourceGroupName) --plan $(AppServicePlanLinux) --name $(WebAppApiNameContainersQA) --deployment-container-image-name "nginx"
+                else
+                  echo "El App Service para API QA ya existe. Actualizando la imagen..."
+                fi
+
+                az webapp config container set --name $(WebAppApiNameContainersQA) --resource-group $(ResourceGroupName) \
+                  --container-image-name $(acrLoginServer)/$(backImageName):$(backImageTag) \
+                  --container-registry-url https://$(acrLoginServer) \
+                  --container-registry-user $(acrName) \
+                  --container-registry-password $(az acr credential show --name $(acrName) --query "passwords[0].value" -o tsv)
+
+                az webapp config appsettings set --name $(WebAppApiNameContainersQA) --resource-group $(ResourceGroupName) \
+                  --settings ConnectionStrings__DefaultConnection="$(cnn_string_qa)"
+                  
+          #------------------------------------------------------
+          # DEPLOY DOCKER FRONT IMAGE TO AZURE APP SERVICE (QA)
+          #------------------------------------------------------
+          - task: AzureCLI@2
+            displayName: 'Verificar y crear el recurso Azure App Service para FRONT (QA) si no existe'
+            inputs:
+              azureSubscription: '$(ConnectedServiceName)'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                if ! az webapp list --query "[?name=='$(WebAppFrontNameContainersQA)' && resourceGroup=='$(ResourceGroupName)'] | length(@)" -o tsv | grep -q '^1$'; then
+                  echo "El App Service para FRONT QA no existe. Creando..."
+                  az webapp create --resource-group $(ResourceGroupName) --plan $(AppServicePlanLinux) --name $(WebAppFrontNameContainersQA) --deployment-container-image-name "nginx"
+                else
+                  echo "El App Service para FRONT QA ya existe. Actualizando la imagen..."
+                fi
+
+                az webapp config container set --name $(WebAppFrontNameContainersQA) --resource-group $(ResourceGroupName) \
+                  --container-image-name $(acrLoginServer)/$(frontImageName):$(frontImageTag) \
+                  --container-registry-url https://$(acrLoginServer) \
+                  --container-registry-user $(acrName) \
+                  --container-registry-password $(az acr credential show --name $(acrName) --query "passwords[0].value" -o tsv)
+
+                az webapp config appsettings set --name $(WebAppFrontNameContainersQA) --resource-group $(ResourceGroupName) \
+                  --settings API_URL="$(API_URL_QA)"
+

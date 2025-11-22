@@ -1,0 +1,31 @@
+stages:
+- stage: Build
+  displayName: "Build backend & frontend"
+  jobs:
+    - job: BuildJob
+      displayName: "Build Django backend and Next.js frontend"
+      steps:
+        # Backend (Django)
+        - task: UsePythonVersion@0
+          displayName: "Use Python 3.11"
+          inputs:
+            versionSpec: '3.11'
+
+        - script: |
+            python -m pip install --upgrade pip
+            pip install -r requirements.txt
+            python manage.py check
+          workingDirectory: $(backPath)
+          displayName: "Install backend dependencies and run Django checks"
+
+        # Frontend (Next.js)
+        - task: NodeTool@0
+          displayName: "Use Node 20.x"
+          inputs:
+            versionSpec: '20.x'
+
+        - script: |
+            npm ci
+            npm run build
+          workingDirectory: $(frontPath)
+          displayName: "Install frontend dependencies and build Next.js"
