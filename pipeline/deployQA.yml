@@ -1,11 +1,11 @@
 stages:
   - stage: DeployQA
-    displayName: 'Deploy container on QA environment'
+    displayName: 'Deploy containers on QA environment'
     dependsOn: DockerBuildAndPush
     condition: succeeded()
     jobs:
       #----------------------------------------------------------
-      # JOB 1: Deploy Images to App Service (QA)
+      # JOB: Deploy backend and frontend containers to App Service (QA)
       #----------------------------------------------------------
       - job: DeployImagesToAppServiceQA
         displayName: 'Deploy API and Front containers to Azure App Service (QA)'
@@ -16,13 +16,34 @@ stages:
           # DEPLOY DOCKER API IMAGE TO AZURE APP SERVICE (QA)
           #------------------------------------------------------
           - task: AzureCLI@2
-            displayName: 'Ensure API App Service (QA) exists and deploy container'
+            displayName: 'Ensure API App Service Plan and Web App (QA) exist and deploy container'
             inputs:
               azureSubscription: '$(ConnectedServiceName)'
               scriptType: 'bash'
               scriptLocation: 'inlineScript'
               inlineScript: |
-                # Check if the API Web App for QA exists
+                set -e
+
+                # 1) Ensure App Service Plan (Linux) exists
+                if ! az appservice plan show --name $(AppServicePlanLinux) --resource-group $(ResourceGroupName) >/dev/null 2>&1; then
+                  echo "App Service Plan $(AppServicePlanLinux) does not exist. Creating..."
+                  az appservice plan create \
+                    --name $(AppServicePlanLinux) \
+                    --resource-group $(ResourceGroupName) \
+                    --sku B1 \
+                    --is-linux
+                else
+                  echo "App Service Plan $(AppServicePlanLinux) already exists."
+                fi
+
+                # 2) Ensure ACR admin is enabled (so we can get credentials)
+                echo "Enabling ACR admin user (idempotent)..."
+                az acr update -n $(acrName) --admin-enabled true
+
+                # 3) Get ACR password
+                ACR_PASSWORD=$(az acr credential show --name $(acrName) --query "passwords[0].value" -o tsv)
+
+                # 4) Ensure API Web App (QA) exists
                 if ! az webapp list --query "[?name=='$(WebAppApiNameContainersQA)' && resourceGroup=='$(ResourceGroupName)'] | length(@)" -o tsv | grep -q '^1$'; then
                   echo "API App Service for QA does not exist. Creating..."
                   az webapp create \
@@ -34,16 +55,16 @@ stages:
                   echo "API App Service for QA already exists. Updating container image..."
                 fi
 
-                # Configure the container image from ACR
+                # 5) Configure API container from ACR
                 az webapp config container set \
                   --name $(WebAppApiNameContainersQA) \
                   --resource-group $(ResourceGroupName) \
                   --container-image-name $(acrLoginServer)/$(backImageName):$(backImageTag) \
                   --container-registry-url https://$(acrLoginServer) \
                   --container-registry-user $(acrName) \
-                  --container-registry-password $(az acr credential show --name $(acrName) --query "passwords[0].value" -o tsv)
+                  --container-registry-password $ACR_PASSWORD
 
-                # Application settings: port (and optional connection string if you use it)
+                # 6) Application settings for API: container port (and others if needed)
                 az webapp config appsettings set \
                   --name $(WebAppApiNameContainersQA) \
                   --resource-group $(ResourceGroupName) \
@@ -53,13 +74,32 @@ stages:
           # DEPLOY DOCKER FRONT IMAGE TO AZURE APP SERVICE (QA)
           #------------------------------------------------------
           - task: AzureCLI@2
-            displayName: 'Ensure Frontend App Service (QA) exists and deploy container'
+            displayName: 'Ensure Frontend Web App (QA) exists and deploy container'
             inputs:
               azureSubscription: '$(ConnectedServiceName)'
               scriptType: 'bash'
               scriptLocation: 'inlineScript'
               inlineScript: |
-                # Check if the Frontend Web App for QA exists
+                set -e
+
+                # 1) Ensure App Service Plan (Linux) exists (idempotent)
+                if ! az appservice plan show --name $(AppServicePlanLinux) --resource-group $(ResourceGroupName) >/dev/null 2>&1; then
+                  echo "App Service Plan $(AppServicePlanLinux) does not exist. Creating..."
+                  az appservice plan create \
+                    --name $(AppServicePlanLinux) \
+                    --resource-group $(ResourceGroupName) \
+                    --sku B1 \
+                    --is-linux
+                else
+                  echo "App Service Plan $(AppServicePlanLinux) already exists."
+                fi
+
+                # 2) Ensure ACR admin is enabled (idempotent) and get password
+                echo "Enabling ACR admin user (idempotent)..."
+                az acr update -n $(acrName) --admin-enabled true
+                ACR_PASSWORD=$(az acr credential show --name $(acrName) --query "passwords[0].value" -o tsv)
+
+                # 3) Ensure Frontend Web App (QA) exists
                 if ! az webapp list --query "[?name=='$(WebAppFrontNameContainersQA)' && resourceGroup=='$(ResourceGroupName)'] | length(@)" -o tsv | grep -q '^1$'; then
                   echo "Frontend App Service for QA does not exist. Creating..."
                   az webapp create \
@@ -71,16 +111,16 @@ stages:
                   echo "Frontend App Service for QA already exists. Updating container image..."
                 fi
 
-                # Configure the container image from ACR
+                # 4) Configure Frontend container from ACR
                 az webapp config container set \
                   --name $(WebAppFrontNameContainersQA) \
                   --resource-group $(ResourceGroupName) \
                   --container-image-name $(acrLoginServer)/$(frontImageName):$(frontImageTag) \
                   --container-registry-url https://$(acrLoginServer) \
                   --container-registry-user $(acrName) \
-                  --container-registry-password $(az acr credential show --name $(acrName) --query "passwords[0].value" -o tsv)
+                  --container-registry-password $ACR_PASSWORD
 
-                # Application settings: API_URL for the frontend and container port
+                # 5) Application settings for Frontend: API_URL and container port
                 az webapp config appsettings set \
                   --name $(WebAppFrontNameContainersQA) \
                   --resource-group $(ResourceGroupName) \
