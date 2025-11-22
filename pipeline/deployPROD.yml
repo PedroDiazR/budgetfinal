@@ -1,72 +1,88 @@
 stages:
   - stage: DeployPROD
-    displayName: 'Deploy Container on PROD environment'
+    displayName: 'Deploy container on PROD environment'
     dependsOn: DeployQA
     condition: succeeded()
     jobs:
       - deployment: DeployImagesToAppServicePROD
-        displayName: 'Desplegar Imagenes de API y Front en Azure App Service (PROD)'
+        displayName: 'Deploy API and Front containers to Azure App Service (PROD)'
         environment: 'Production'
         pool:
           vmImage: 'ubuntu-latest'
         strategy:
           runOnce:
-            deploy:          
+            deploy:
               steps:
                 #------------------------------------------------------
                 # DEPLOY DOCKER API IMAGE TO AZURE APP SERVICE (PROD)
                 #------------------------------------------------------
                 - task: AzureCLI@2
-                  displayName: 'Verificar y crear el recurso Azure App Service para API (PROD) si no existe'
+                  displayName: 'Ensure API App Service (PROD) exists and deploy container'
                   inputs:
                     azureSubscription: '$(ConnectedServiceName)'
                     scriptType: 'bash'
                     scriptLocation: 'inlineScript'
                     inlineScript: |
-                      # Verificar si el App Service para la API ya existe
+                      # Check if the API Web App for PROD exists
                       if ! az webapp list --query "[?name=='$(WebAppApiNameContainersPROD)' && resourceGroup=='$(ResourceGroupName)'] | length(@)" -o tsv | grep -q '^1$'; then
-                        echo "El App Service para API PROD no existe. Creando..."
-                        # Crear el App Service sin especificar la imagen del contenedor
-                        az webapp create --resource-group $(ResourceGroupName) --plan $(AppServicePlanLinux) --name $(WebAppApiNameContainersPROD) --deployment-container-image-name "nginx"  # Especifica una imagen temporal para permitir la creación
+                        echo "API App Service for PROD does not exist. Creating..."
+                        az webapp create \
+                          --resource-group $(ResourceGroupName) \
+                          --plan $(AppServicePlanLinux) \
+                          --name $(WebAppApiNameContainersPROD) \
+                          --deployment-container-image-name "nginx"
                       else
-                        echo "El App Service para API PROD ya existe. Actualizando la imagen..."
+                        echo "API App Service for PROD already exists. Updating container image..."
                       fi
 
-                      # Configurar el App Service para usar Azure Container Registry (ACR)
-                      az webapp config container set --name $(WebAppApiNameContainersPROD) --resource-group $(ResourceGroupName) \
+                      # Configure the container image from ACR
+                      az webapp config container set \
+                        --name $(WebAppApiNameContainersPROD) \
+                        --resource-group $(ResourceGroupName) \
                         --container-image-name $(acrLoginServer)/$(backImageName):$(backImageTag) \
                         --container-registry-url https://$(acrLoginServer) \
                         --container-registry-user $(acrName) \
                         --container-registry-password $(az acr credential show --name $(acrName) --query "passwords[0].value" -o tsv)
-                      # Establecer variables de entorno
-                      az webapp config appsettings set --name $(WebAppApiNameContainersPROD) --resource-group $(ResourceGroupName) \
-                        --settings ConnectionStrings__DefaultConnection="$(cnn_string_prod)" \
-                        
+
+                      # Application settings: port (and optional connection string if you still use it)
+                      az webapp config appsettings set \
+                        --name $(WebAppApiNameContainersPROD) \
+                        --resource-group $(ResourceGroupName) \
+                        --settings WEBSITES_PORT=8000
+
                 #------------------------------------------------------
                 # DEPLOY DOCKER FRONT IMAGE TO AZURE APP SERVICE (PROD)
                 #------------------------------------------------------
                 - task: AzureCLI@2
-                  displayName: 'Verificar y crear el recurso Azure App Service para FRONT (PROD) si no existe'
+                  displayName: 'Ensure Frontend App Service (PROD) exists and deploy container'
                   inputs:
                     azureSubscription: '$(ConnectedServiceName)'
                     scriptType: 'bash'
                     scriptLocation: 'inlineScript'
                     inlineScript: |
-                      # Verificar si el App Service para FRONT ya existe
+                      # Check if the Frontend Web App for PROD exists
                       if ! az webapp list --query "[?name=='$(WebAppFrontNameContainersPROD)' && resourceGroup=='$(ResourceGroupName)'] | length(@)" -o tsv | grep -q '^1$'; then
-                        echo "El App Service para FRONT PROD no existe. Creando..."
-                        # Crear el App Service sin especificar la imagen del contenedor
-                        az webapp create --resource-group $(ResourceGroupName) --plan $(AppServicePlanLinux) --name $(WebAppFrontNameContainersPROD) --deployment-container-image-name "nginx"  # Especifica una imagen temporal para permitir la creación
+                        echo "Frontend App Service for PROD does not exist. Creating..."
+                        az webapp create \
+                          --resource-group $(ResourceGroupName) \
+                          --plan $(AppServicePlanLinux) \
+                          --name $(WebAppFrontNameContainersPROD) \
+                          --deployment-container-image-name "nginx"
                       else
-                        echo "El App Service para FRONT PROD ya existe. Actualizando la imagen..."
+                        echo "Frontend App Service for PROD already exists. Updating container image..."
                       fi
 
-                      # Configurar el App Service para usar Azure Container Registry (ACR)
-                      az webapp config container set --name $(WebAppFrontNameContainersPROD) --resource-group $(ResourceGroupName) \
+                      # Configure the container image from ACR
+                      az webapp config container set \
+                        --name $(WebAppFrontNameContainersPROD) \
+                        --resource-group $(ResourceGroupName) \
                         --container-image-name $(acrLoginServer)/$(frontImageName):$(frontImageTag) \
                         --container-registry-url https://$(acrLoginServer) \
                         --container-registry-user $(acrName) \
                         --container-registry-password $(az acr credential show --name $(acrName) --query "passwords[0].value" -o tsv)
-                      # Establecer variables de entorno
-                      az webapp config appsettings set --name $(WebAppFrontNameContainersPROD) --resource-group $(ResourceGroupName) \
-                        --settings API_URL="$(API_URL_PROD)" \
+
+                      # Application settings: API_URL for the frontend and container port
+                      az webapp config appsettings set \
+                        --name $(WebAppFrontNameContainersPROD) \
+                        --resource-group $(ResourceGroupName) \
+                        --settings API_URL="$(API_URL_PROD)" WEBSITES_PORT=3000

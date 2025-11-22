@@ -20,7 +20,7 @@ variables:
   ConnectedServiceName: 'ServiceConnectionARM'
   acrLoginServer: 'pdrfinalacr.azurecr.io'
   acrName: 'PDRfinalACR'
-  backImageName: 'budgetbuddy-bacl'
+  backImageName: 'budgetbuddy-back'
   frontImageName: 'budgetbuddy-front'
   backImageTag: 'latest'
   frontImageTag: 'latest'
