@@ -6,16 +6,14 @@ stages:
     jobs:
       - deployment: DeployImagesToAppServicePROD
         displayName: 'Deploy API and Front containers to Azure App Service (PROD)'
-        environment: 'Production'   # aquí configurás la aprobación manual desde Environments
+        environment: 'Production'   # acá configurás la aprobación manual en Environments
         pool:
           vmImage: 'ubuntu-latest'
         strategy:
           runOnce:
             deploy:
               steps:
-                #------------------------------------------------------
-                # DEPLOY DOCKER API IMAGE TO AZURE APP SERVICE (PROD)
-                #------------------------------------------------------
+                # ---------------- API PROD ----------------
                 - task: AzureCLI@2
                   displayName: 'Ensure API App Service Plan and Web App (PROD) exist and deploy container'
                   inputs:
@@ -37,7 +35,7 @@ stages:
                         echo "App Service Plan $(AppServicePlanLinux) already exists."
                       fi
 
-                      # 2) Ensure ACR admin is enabled (idempotent) and get password
+                      # 2) Ensure ACR admin is enabled and get password
                       echo "Enabling ACR admin user (idempotent)..."
                       az acr update -n $(acrName) --admin-enabled true
                       ACR_PASSWORD=$(az acr credential show --name $(acrName) --query "passwords[0].value" -o tsv)
@@ -63,15 +61,13 @@ stages:
                         --container-registry-user $(acrName) \
                         --container-registry-password $ACR_PASSWORD
 
-                      # 5) Application settings for API: container port
+                      # 5) Application settings for API
                       az webapp config appsettings set \
                         --name $(WebAppApiNameContainersPROD) \
                         --resource-group $(ResourceGroupName) \
                         --settings WEBSITES_PORT=8000
 
-                #------------------------------------------------------
-                # DEPLOY DOCKER FRONT IMAGE TO AZURE APP SERVICE (PROD)
-                #------------------------------------------------------
+                # ---------------- FRONT PROD ----------------
                 - task: AzureCLI@2
                   displayName: 'Ensure Frontend Web App (PROD) exists and deploy container'
                   inputs:
@@ -81,7 +77,7 @@ stages:
                     inlineScript: |
                       set -e
 
-                      # 1) Ensure App Service Plan (Linux) exists (idempotent)
+                      # 1) Ensure App Service Plan (Linux) exists
                       if ! az appservice plan show --name $(AppServicePlanLinux) --resource-group $(ResourceGroupName) >/dev/null 2>&1; then
                         echo "App Service Plan $(AppServicePlanLinux) does not exist. Creating..."
                         az appservice plan create \
@@ -93,7 +89,7 @@ stages:
                         echo "App Service Plan $(AppServicePlanLinux) already exists."
                       fi
 
-                      # 2) Ensure ACR admin is enabled (idempotent) and get password
+                      # 2) Ensure ACR admin is enabled and get password
                       echo "Enabling ACR admin user (idempotent)..."
                       az acr update -n $(acrName) --admin-enabled true
                       ACR_PASSWORD=$(az acr credential show --name $(acrName) --query "passwords[0].value" -o tsv)
@@ -119,7 +115,7 @@ stages:
                         --container-registry-user $(acrName) \
                         --container-registry-password $ACR_PASSWORD
 
-                      # 5) Application settings for Frontend: API_URL and container port
+                      # 5) Application settings for Frontend
                       az webapp config appsettings set \
                         --name $(WebAppFrontNameContainersPROD) \
                         --resource-group $(ResourceGroupName) \

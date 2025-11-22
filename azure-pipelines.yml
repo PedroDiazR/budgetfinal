@@ -10,37 +10,42 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  solution: '**/*.sln'
-  buildPlatform: 'Any CPU'
-  buildConfiguration: 'Release'
+  # Paths
   backPath: 'backend'
   frontPath: 'frontend'
+  dockerBackfilePath: 'docker/back/Dockerfile'
+  dockerFrontfilePath: 'docker/front/Dockerfile'
 
+  # Versions
+  pythonVersion: '3.11'
+  nodeVersion: '20.x'
+
+  # Azure basics
   ResourceGroupName: 'TPSIngSoftIII'
   ConnectedServiceName: 'ServiceConnectionARM'
+  # ACR
   acrLoginServer: 'pdrfinalacr.azurecr.io'
   acrName: 'PDRfinalACR'
   backImageName: 'budgetbuddy-back'
   frontImageName: 'budgetbuddy-front'
   backImageTag: 'latest'
   frontImageTag: 'latest'
-  
-  AppServicePlanLinux: ASPFinalLinux
-  
-  #App Services Containers
-  WebAppApiNameContainersQA: 'budgetbuddy-back-qa'
-  API_URL_QA: 'https://$(WebAppApiNameContainersQA).azurewebsites.net/api/v1'
 
+  # App Service Plan
+  AppServicePlanLinux: 'ASPFinalLinux'
+
+  # App Services - QA
+  WebAppApiNameContainersQA:   'budgetbuddy-back-qa'
+  API_URL_QA:                  'https://$(WebAppApiNameContainersQA).azurewebsites.net/api/v1'
   WebAppFrontNameContainersQA: 'budgetbuddy-front-qa'
 
-  WebAppApiNameContainersPROD: 'budgetbuddy-back-prod'
-  API_URL_PROD: 'https://$(WebAppApiNameContainersQA).azurewebsites.net/api/v1'
-
+  # App Services - PROD
+  WebAppApiNameContainersPROD:   'budgetbuddy-back-prod'
+  API_URL_PROD:                  'https://$(WebAppApiNameContainersPROD).azurewebsites.net/api/v1'
   WebAppFrontNameContainersPROD: 'budgetbuddy-front-prod'
-  
 
 stages:
-- template: pipeline/buildAndTest.yml
+- template: pipeline/build.yml
 - template: pipeline/dockerBuildAndPush.yml
 - template: pipeline/deployQA.yml
 - template: pipeline/deployPROD.yml

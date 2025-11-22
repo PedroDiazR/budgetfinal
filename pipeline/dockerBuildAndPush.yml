@@ -1,39 +1,48 @@
 stages:
-- stage: DockerBuildAndPush
-  displayName: "Build & push Docker images to ACR"
-  dependsOn: Build
-  condition: succeeded()
-  jobs:
-    - job: DockerBuildPushJob
-      displayName: "Docker build and push backend & frontend"
-      pool:
-        vmImage: 'ubuntu-latest'
-      steps:
-        # Login al ACR usando la service connection ARM
-        - task: AzureCLI@2
-          displayName: "Azure CLI - login to ACR"
-          inputs:
-            azureSubscription: '$(ConnectedServiceName)'
-            scriptType: 'bash'
-            scriptLocation: 'inlineScript'
-            inlineScript: |
-              echo "Logging into ACR $(acrName)..."
-              az acr login --name $(acrName)
+  - stage: DockerBuildAndPush
+    displayName: 'Build and push Docker images to ACR'
+    dependsOn: Build
+    condition: succeeded()
+    jobs:
+      - job: DockerBuildPushJob
+        displayName: 'Docker build and push backend & frontend'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          # Login to ACR using ARM service connection
+          - task: AzureCLI@2
+            displayName: 'Login to ACR'
+            inputs:
+              azureSubscription: '$(ConnectedServiceName)'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                set -e
+                echo "Logging into ACR $(acrName)..."
+                az acr login --name $(acrName)
 
-        # Backend image
-        - script: |
-            echo "Building backend image..."
-            docker build -t $(acrLoginServer)/$(backImageName):$(backImageTag) $(backPath)
+          # Backend image
+          - script: |
+              set -e
+              echo "Building backend image..."
+              docker build \
+                -f $(dockerBackfilePath) \
+                -t $(acrLoginServer)/$(backImageName):$(backImageTag) \
+                $(backPath)
 
-            echo "Pushing backend image..."
-            docker push $(acrLoginServer)/$(backImageName):$(backImageTag)
-          displayName: "Build & push backend image"
+              echo "Pushing backend image..."
+              docker push $(acrLoginServer)/$(backImageName):$(backImageTag)
+            displayName: 'Build and push backend image'
 
-        # Frontend image
-        - script: |
-            echo "Building frontend image..."
-            docker build -t $(acrLoginServer)/$(frontImageName):$(frontImageTag) $(frontPath)
+          # Frontend image
+          - script: |
+              set -e
+              echo "Building frontend image..."
+              docker build \
+                -f $(dockerFrontfilePath) \
+                -t $(acrLoginServer)/$(frontImageName):$(frontImageTag) \
+                $(frontPath)
 
-            echo "Pushing frontend image..."
-            docker push $(acrLoginServer)/$(frontImageName):$(frontImageTag)
-          displayName: "Build & push frontend image"
+              echo "Pushing frontend image..."
+              docker push $(acrLoginServer)/$(frontImageName):$(frontImageTag)
+            displayName: 'Build and push frontend image'
