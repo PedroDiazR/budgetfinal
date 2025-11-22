@@ -45,7 +45,7 @@ variables:
   WebAppFrontNameContainersPROD: 'budgetbuddy-front-prod'
 
 stages:
-- template: pipeline/build.yml
+- template: pipeline/buildAndTest.yml
 - template: pipeline/dockerBuildAndPush.yml
 - template: pipeline/deployQA.yml
 - template: pipeline/deployPROD.yml
