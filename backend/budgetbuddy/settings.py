@@ -147,6 +147,8 @@ SIMPLE_JWT = {
 
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:3000',
+    "https://budgetbuddy-front-qa.azurewebsites.net",
+    "https://budgetbuddy-front-prod.azurewebsites.net",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
