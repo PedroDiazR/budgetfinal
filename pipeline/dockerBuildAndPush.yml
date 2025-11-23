@@ -26,9 +26,11 @@ stages:
               set -e
               echo "Building backend image..."
               docker build \
+                --no-cache \
                 -f $(dockerBackfilePath) \
                 -t $(acrLoginServer)/$(backImageName):$(backImageTag) \
                 $(backPath)
+
 
               echo "Pushing backend image..."
               docker push $(acrLoginServer)/$(backImageName):$(backImageTag)
@@ -39,6 +41,7 @@ stages:
               set -e
               echo "Building frontend image..."
               docker build \
+                --no-cache \
                 -f $(dockerFrontfilePath) \
                 -t $(acrLoginServer)/$(frontImageName):$(frontImageTag) \
                 $(frontPath)
