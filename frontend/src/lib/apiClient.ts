@@ -1,6 +1,23 @@
 // src/lib/apiClient.ts
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
+
+// Resuelve la URL base de la API.
+// 1) En el navegador: usa window.env.apiUrl (inyectado en layout.tsx, distinto en QA/PROD).
+// 2) En servidor / fallback: usa las env vars, o localhost.
+function resolveApiBaseUrl(): string {
+  // Navegador: usamos window.env.apiUrl como en tu Angular viejo
+  if (typeof window !== "undefined" && (window as any).env?.apiUrl) {
+    return (window as any).env.apiUrl as string;
+  }
+
+  // Server-side / fallback
+  return (
+    process.env.NEXT_PUBLIC_API_BASE_URL ??
+    process.env.API_URL ??
+    "http://localhost:8000/api/v1"
+  );
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 const ACCESS_TOKEN_KEY = "bb_access_token";
 const REFRESH_TOKEN_KEY = "bb_refresh_token";
