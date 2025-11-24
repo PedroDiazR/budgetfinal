@@ -146,9 +146,16 @@ SIMPLE_JWT = {
 # CORS (for Next.js frontend)
 
 CORS_ALLOWED_ORIGINS = [
-    'http://localhost:3000',
+    "http://localhost:3000",
+
+    # QA
+    "http://budgetbuddy-front-qa.azurewebsites.net",
     "https://budgetbuddy-front-qa.azurewebsites.net",
+
+    # PROD
+    "http://budgetbuddy-front-prod.azurewebsites.net",
     "https://budgetbuddy-front-prod.azurewebsites.net",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
+
