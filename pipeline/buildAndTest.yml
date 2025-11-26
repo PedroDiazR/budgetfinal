@@ -18,10 +18,13 @@ stages:
               pip install -r requirements.txt
               python -m pip install coverage unittest-xml-reporting
               python manage.py check
+
+              export TEST_OUTPUT_DIR=test-results
+
               coverage run manage.py test \
                 --testrunner=xmlrunner.extra.djangotestrunner.XMLTestRunner \
-                --verbosity 2 --noinput \
-                --output-dir test-results
+                --verbosity 2 --noinput
+
               coverage xml -o coverage.xml
               coverage html
             workingDirectory: '$(backPath)'
