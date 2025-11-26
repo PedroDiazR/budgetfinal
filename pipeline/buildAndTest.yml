@@ -16,9 +16,28 @@ stages:
           - script: |
               python -m pip install --upgrade pip
               pip install -r requirements.txt
+              # test deps + coverage
+              python -m pip install coverage unittest-xml-reporting
               python manage.py check
+              coverage run manage.py test --testrunner=xmlrunner.extra.djangotestrunner.XMLTestRunner --verbosity 2 --noinput --output-file backend-test-results.xml
+              coverage xml -o coverage.xml
+              coverage html
             workingDirectory: '$(backPath)'
             displayName: 'Install backend dependencies and run Django checks'
+
+          - task: PublishTestResults@2
+            displayName: 'Publish backend test results'
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: '$(backPath)/backend-test-results.xml'
+              failTaskOnFailedTests: true
+
+          - task: PublishCodeCoverageResults@2
+            displayName: 'Publish backend coverage'
+            inputs:
+              codeCoverageTool: Cobertura
+              summaryFileLocation: '$(backPath)/coverage.xml'
+              reportDirectory: '$(backPath)/htmlcov'
 
           # Frontend (Next.js)
           - task: NodeTool@0
@@ -28,6 +47,26 @@ stages:
 
           - script: |
               npm ci
+              # jest junit reporter without modifying lockfile
+              npm install --no-save jest-junit
+              npm run test -- --runInBand --ci --coverage --coverageReporters=cobertura --reporters=default --reporters=jest-junit
               npm run build
             workingDirectory: '$(frontPath)'
             displayName: 'Install frontend dependencies and build Next.js'
+            env:
+              JEST_JUNIT_OUTPUT: '$(System.DefaultWorkingDirectory)/frontend/junit-frontend.xml'
+              JEST_JUNIT_SUITE_NAME: 'frontend-tests'
+
+          - task: PublishTestResults@2
+            displayName: 'Publish frontend test results'
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: 'frontend/junit-frontend.xml'
+              failTaskOnFailedTests: true
+
+          - task: PublishCodeCoverageResults@2
+            displayName: 'Publish frontend coverage'
+            inputs:
+              codeCoverageTool: Cobertura
+              summaryFileLocation: '$(frontPath)/coverage/cobertura-coverage.xml'
+              reportDirectory: '$(frontPath)/coverage'

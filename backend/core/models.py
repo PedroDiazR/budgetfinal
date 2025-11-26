@@ -43,9 +43,22 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
+    CURRENCY_CHOICES = (
+        ("ARS", "Argentine Peso"),
+        ("USD", "US Dollar"),
+        ("CAD", "Canadian Dollar"),
+        ("AUD", "Australian Dollar"),
+        ("EUR", "Euro"),
+        ("CHF", "Swiss Franc"),
+        ("GBP", "UK Pound"),
+        ("JPY", "Japan Yen"),
+        ("CNH", "Chinese Yuan"),
+        ("INR", "Indian Rupee"),
+    )
+
     username = None  # we use email instead
     email = models.EmailField(_("email address"), unique=True)
-    currency = models.CharField(max_length=8, default="ARS")
+    currency = models.CharField(max_length=8, choices=CURRENCY_CHOICES, default="ARS")
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: list[str] = []
@@ -54,6 +67,16 @@ class User(AbstractUser):
 
     def __str__(self) -> str:
         return self.email
+
+    @property
+    def total_balance(self) -> Decimal:
+        total = Decimal("0")
+        for account in self.accounts.all():
+            balance = account.initial_balance + sum(
+                tx.signed_amount for tx in account.transactions.all()
+            )
+            total += balance
+        return total
 
 
 class Account(models.Model):

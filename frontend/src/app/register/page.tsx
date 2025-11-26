@@ -15,6 +15,8 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
+  const allowedCurrencies = ['ARS', 'USD', 'CAD', 'AUD', 'EUR', 'CHF', 'GBP', 'JPY', 'CNH', 'INR'];
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
@@ -25,6 +27,11 @@ export default function RegisterPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!allowedCurrencies.includes(currency.trim().toUpperCase())) {
+      setError('Select a valid currency (ARS, USD, EUR, etc.).');
+      return;
+    }
 
     if (password !== confirmPassword) {
       setError("Passwords do not match");
