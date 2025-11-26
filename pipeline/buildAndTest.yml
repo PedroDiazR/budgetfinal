@@ -20,13 +20,13 @@ stages:
               # test deps + coverage
               python -m pip install coverage unittest-xml-reporting
               python manage.py check
-              export XML_OUTPUT_DIR="$PWD/test-reports"
+              export XML_OUTPUT_DIR="$(Build.SourcesDirectory)/$(backPath)/test-reports"
               export TEST_OUTPUT_DIR="$XML_OUTPUT_DIR"
               mkdir -p "$XML_OUTPUT_DIR"
               coverage run manage.py test --testrunner=xmlrunner.extra.djangotestrunner.XMLTestRunner --verbosity 2 --noinput
               ls -l "$XML_OUTPUT_DIR"
-              coverage xml -o "$(System.DefaultWorkingDirectory)/$(backPath)/coverage.xml"
-              coverage html -d "$(System.DefaultWorkingDirectory)/$(backPath)/htmlcov"
+              coverage xml -o "$(Build.SourcesDirectory)/$(backPath)/coverage.xml"
+              coverage html -d "$(Build.SourcesDirectory)/$(backPath)/htmlcov"
             workingDirectory: '$(backPath)'
             displayName: 'Install backend dependencies and run Django checks'
 
@@ -34,15 +34,15 @@ stages:
             displayName: 'Publish backend test results'
             inputs:
               testResultsFormat: 'JUnit'
-              testResultsFiles: '$(System.DefaultWorkingDirectory)/$(backPath)/test-reports/*.xml'
+              testResultsFiles: '$(Build.SourcesDirectory)/$(backPath)/test-reports/*.xml'
               failTaskOnFailedTests: true
 
           - task: PublishCodeCoverageResults@2
             displayName: 'Publish backend coverage'
             inputs:
               codeCoverageTool: Cobertura
-              summaryFileLocation: '$(System.DefaultWorkingDirectory)/$(backPath)/coverage.xml'
-              reportDirectory: '$(System.DefaultWorkingDirectory)/$(backPath)/htmlcov'
+              summaryFileLocation: '$(Build.SourcesDirectory)/$(backPath)/coverage.xml'
+              reportDirectory: '$(Build.SourcesDirectory)/$(backPath)/htmlcov'
 
           # Frontend (Next.js)
           - task: NodeTool@0
@@ -55,26 +55,27 @@ stages:
               npm ci
               # jest junit reporter without modifying lockfile
               npm install --no-save jest-junit
-              mkdir -p "$(dirname "$JEST_JUNIT_OUTPUT")"
+              export JEST_JUNIT_OUTPUT_DIR="$(Build.SourcesDirectory)/$(frontPath)/test-results"
+              export JEST_JUNIT_OUTPUT="$JEST_JUNIT_OUTPUT_DIR/junit-frontend.xml"
+              mkdir -p "$JEST_JUNIT_OUTPUT_DIR"
               npm run test -- --runInBand --ci --coverage --coverageReporters=cobertura --reporters=default --reporters=jest-junit
-              ls -l "$JEST_JUNIT_OUTPUT"
+              ls -l "$JEST_JUNIT_OUTPUT_DIR"
               npm run build
             workingDirectory: '$(frontPath)'
             displayName: 'Install frontend dependencies and build Next.js'
             env:
-              JEST_JUNIT_OUTPUT: '$(System.DefaultWorkingDirectory)/$(frontPath)/junit-frontend.xml'
               JEST_JUNIT_SUITE_NAME: 'frontend-tests'
 
           - task: PublishTestResults@2
             displayName: 'Publish frontend test results'
             inputs:
               testResultsFormat: 'JUnit'
-              testResultsFiles: '$(System.DefaultWorkingDirectory)/$(frontPath)/junit-frontend.xml'
+              testResultsFiles: '$(Build.SourcesDirectory)/$(frontPath)/test-results/junit-frontend.xml'
               failTaskOnFailedTests: true
 
           - task: PublishCodeCoverageResults@2
             displayName: 'Publish frontend coverage'
             inputs:
               codeCoverageTool: Cobertura
-              summaryFileLocation: '$(System.DefaultWorkingDirectory)/$(frontPath)/coverage/cobertura-coverage.xml'
-              reportDirectory: '$(System.DefaultWorkingDirectory)/$(frontPath)/coverage'
+              summaryFileLocation: '$(Build.SourcesDirectory)/$(frontPath)/coverage/cobertura-coverage.xml'
+              reportDirectory: '$(Build.SourcesDirectory)/$(frontPath)/coverage'
