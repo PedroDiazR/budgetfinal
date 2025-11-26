@@ -34,7 +34,7 @@ stages:
             displayName: 'Publish backend test results'
             inputs:
               testResultsFormat: 'JUnit'
-              testResultsFiles: '$(backPath)/test-results/*.xml'
+              testResultsFiles: '$(backPath)/TEST-*.xml'
               failTaskOnFailedTests: true
 
           - task: PublishCodeCoverageResults@2
