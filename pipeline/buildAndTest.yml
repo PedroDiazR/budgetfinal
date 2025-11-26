@@ -14,19 +14,16 @@ stages:
               versionSpec: '$(pythonVersion)'
 
           - script: |
-              set -e
               python -m pip install --upgrade pip
               pip install -r requirements.txt
-              # test deps + coverage
               python -m pip install coverage unittest-xml-reporting
               python manage.py check
-              export XML_OUTPUT_DIR="$(Build.SourcesDirectory)/$(backPath)/test-reports"
-              export TEST_OUTPUT_DIR="$XML_OUTPUT_DIR"
-              mkdir -p "$XML_OUTPUT_DIR"
-              coverage run manage.py test --testrunner=xmlrunner.extra.djangotestrunner.XMLTestRunner --verbosity 2 --noinput
-              ls -l "$XML_OUTPUT_DIR"
-              coverage xml -o "$(Build.SourcesDirectory)/$(backPath)/coverage.xml"
-              coverage html -d "$(Build.SourcesDirectory)/$(backPath)/htmlcov"
+              coverage run manage.py test \
+                --testrunner=xmlrunner.extra.djangotestrunner.XMLTestRunner \
+                --verbosity 2 --noinput \
+                --output-dir test-results
+              coverage xml -o coverage.xml
+              coverage html
             workingDirectory: '$(backPath)'
             displayName: 'Install backend dependencies and run Django checks'
 
@@ -34,7 +31,7 @@ stages:
             displayName: 'Publish backend test results'
             inputs:
               testResultsFormat: 'JUnit'
-              testResultsFiles: '$(Build.SourcesDirectory)/$(backPath)/test-reports/**/*.xml'
+              testResultsFiles: '$(backPath)/test-results/*.xml'
               failTaskOnFailedTests: true
 
           - task: PublishCodeCoverageResults@2
@@ -51,26 +48,22 @@ stages:
               versionSpec: '$(nodeVersion)'
 
           - script: |
-              set -e
               npm ci
-              # jest junit reporter without modifying lockfile
               npm install --no-save jest-junit
-              export JEST_JUNIT_OUTPUT_DIR="$(Build.SourcesDirectory)/$(frontPath)/test-results"
-              export JEST_JUNIT_OUTPUT="$JEST_JUNIT_OUTPUT_DIR/junit-frontend.xml"
-              mkdir -p "$JEST_JUNIT_OUTPUT_DIR"
               npm run test -- --runInBand --ci --coverage --coverageReporters=cobertura --reporters=default --reporters=jest-junit
-              ls -l "$JEST_JUNIT_OUTPUT_DIR"
               npm run build
             workingDirectory: '$(frontPath)'
             displayName: 'Install frontend dependencies and build Next.js'
             env:
+              JEST_JUNIT_OUTPUT_DIR: '$(System.DefaultWorkingDirectory)/frontend/test-results'
+              JEST_JUNIT_OUTPUT_NAME: 'junit-frontend.xml'
               JEST_JUNIT_SUITE_NAME: 'frontend-tests'
 
           - task: PublishTestResults@2
             displayName: 'Publish frontend test results'
             inputs:
               testResultsFormat: 'JUnit'
-              testResultsFiles: '$(Build.SourcesDirectory)/$(frontPath)/test-results/**/*.xml'
+              testResultsFiles: '$(System.DefaultWorkingDirectory)/frontend/test-results/junit-frontend.xml'
               failTaskOnFailedTests: true
 
           - task: PublishCodeCoverageResults@2
