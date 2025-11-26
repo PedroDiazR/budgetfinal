@@ -34,7 +34,7 @@ stages:
             displayName: 'Publish backend test results'
             inputs:
               testResultsFormat: 'JUnit'
-              testResultsFiles: '$(Build.SourcesDirectory)/$(backPath)/test-reports/*.xml'
+              testResultsFiles: '$(Build.SourcesDirectory)/$(backPath)/test-reports/**/*.xml'
               failTaskOnFailedTests: true
 
           - task: PublishCodeCoverageResults@2
@@ -70,7 +70,7 @@ stages:
             displayName: 'Publish frontend test results'
             inputs:
               testResultsFormat: 'JUnit'
-              testResultsFiles: '$(Build.SourcesDirectory)/$(frontPath)/test-results/junit-frontend.xml'
+              testResultsFiles: '$(Build.SourcesDirectory)/$(frontPath)/test-results/**/*.xml'
               failTaskOnFailedTests: true
 
           - task: PublishCodeCoverageResults@2
