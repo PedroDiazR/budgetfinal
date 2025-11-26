@@ -20,8 +20,9 @@ stages:
               # test deps + coverage
               python -m pip install coverage unittest-xml-reporting
               python manage.py check
-              RESULTS="$(System.DefaultWorkingDirectory)/$(backPath)/backend-test-results.xml"
-              coverage run manage.py test --testrunner=xmlrunner.extra.djangotestrunner.XMLTestRunner --verbosity 2 --noinput --output-file "$RESULTS"
+              export TEST_OUTPUT_DIR="$(System.DefaultWorkingDirectory)/$(backPath)/test-results"
+              mkdir -p "$TEST_OUTPUT_DIR"
+              coverage run manage.py test --testrunner=xmlrunner.extra.djangotestrunner.XMLTestRunner --verbosity 2 --noinput
               coverage xml -o "$(System.DefaultWorkingDirectory)/$(backPath)/coverage.xml"
               coverage html -d "$(System.DefaultWorkingDirectory)/$(backPath)/htmlcov"
             workingDirectory: '$(backPath)'
@@ -31,7 +32,7 @@ stages:
             displayName: 'Publish backend test results'
             inputs:
               testResultsFormat: 'JUnit'
-              testResultsFiles: '$(System.DefaultWorkingDirectory)/$(backPath)/backend-test-results.xml'
+              testResultsFiles: '$(System.DefaultWorkingDirectory)/$(backPath)/test-results/*.xml'
               failTaskOnFailedTests: true
 
           - task: PublishCodeCoverageResults@2
