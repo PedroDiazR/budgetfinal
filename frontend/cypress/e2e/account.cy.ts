@@ -5,12 +5,12 @@ const registerAndLogin = () => {
   cy.visit('/register');
   cy.get('[data-testid=register-email]').type(email);
   cy.get('[data-testid=register-currency]').clear().type('USD');
-  cy.get('[data-testid=register-password]').type('pass1234');
-  cy.get('[data-testid=register-confirm-password]').type('pass1234');
+  cy.get('[data-testid=register-password]').type('Pass1234!');
+  cy.get('[data-testid=register-confirm-password]').type('Pass1234!');
   cy.get('[data-testid=register-submit]').click();
 
-  // 🔽 antes: cy.url().should('include', '/dashboard');
-  cy.url({ timeout: 15000 }).should('include', '/dashboard');
+  // con defaultCommandTimeout=30000 alcanza
+  cy.url().should('include', '/dashboard');
 
   return email;
 };
@@ -46,7 +46,6 @@ describe('Accounts', () => {
     cy.contains('[data-testid^=account-row-Checking]', 'Checking').should('be.visible');
     create('Checking');
 
-    // Mejor apuntar al contenedor de error del front
     cy.get('[data-testid=account-error]').should('be.visible');
   });
 });

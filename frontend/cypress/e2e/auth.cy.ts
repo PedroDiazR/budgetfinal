@@ -5,8 +5,8 @@ describe('Auth flows', () => {
     cy.visit('/register');
     cy.get('[data-testid=register-email]').type(uniqueEmail());
     cy.get('[data-testid=register-currency]').clear().type('USD');
-    cy.get('[data-testid=register-password]').type('pass1234');
-    cy.get('[data-testid=register-confirm-password]').type('different');
+    cy.get('[data-testid=register-password]').type('Pass1234!');
+    cy.get('[data-testid=register-confirm-password]').type('Different123!');
     cy.get('[data-testid=register-submit]').click();
     cy.contains('Passwords do not match').should('be.visible');
   });
@@ -17,16 +17,16 @@ describe('Auth flows', () => {
       cy.visit('/register');
       cy.get('[data-testid=register-email]').type(email);
       cy.get('[data-testid=register-currency]').clear().type('USD');
-      cy.get('[data-testid=register-password]').type('pass1234');
-      cy.get('[data-testid=register-confirm-password]').type('pass1234');
+      cy.get('[data-testid=register-password]').type('Pass1234!');
+      cy.get('[data-testid=register-confirm-password]').type('Pass1234!');
       cy.get('[data-testid=register-submit]').click();
     };
 
-    // 1ª vez: debería ir al dashboard
+    // 1ª vez: éxito → dashboard
     registerOnce();
-    cy.url({ timeout: 15000 }).should('include', '/dashboard');
+    cy.url().should('include', '/dashboard');
 
-    // 2ª vez con el mismo email: debería mostrar error
+    // 2ª vez con el mismo mail: error
     cy.clearCookies();
     cy.clearLocalStorage();
     registerOnce();
@@ -37,34 +37,31 @@ describe('Auth flows', () => {
     cy.visit('/register');
     cy.get('[data-testid=register-email]').type(uniqueEmail());
     cy.get('[data-testid=register-currency]').clear().type('USD');
-    cy.get('[data-testid=register-password]').type('pass1234');
-    cy.get('[data-testid=register-confirm-password]').type('pass1234');
+    cy.get('[data-testid=register-password]').type('Pass1234!');
+    cy.get('[data-testid=register-confirm-password]').type('Pass1234!');
     cy.get('[data-testid=register-submit]').click();
-
-    // 🔽 timeout más grande
-    cy.url({ timeout: 15000 }).should('include', '/dashboard');
+    cy.url().should('include', '/dashboard');
   });
 
   it('login: valid credentials go to dashboard', () => {
     const email = uniqueEmail();
 
-    // Crear usuario vía UI
+    // crear usuario
     cy.visit('/register');
     cy.get('[data-testid=register-email]').type(email);
     cy.get('[data-testid=register-currency]').clear().type('USD');
-    cy.get('[data-testid=register-password]').type('pass1234');
-    cy.get('[data-testid=register-confirm-password]').type('pass1234');
+    cy.get('[data-testid=register-password]').type('Pass1234!');
+    cy.get('[data-testid=register-confirm-password]').type('Pass1234!');
     cy.get('[data-testid=register-submit]').click();
-    cy.url({ timeout: 15000 }).should('include', '/dashboard');
+    cy.url().should('include', '/dashboard');
 
-    // "Logout": limpiamos storage
     cy.clearLocalStorage();
     cy.clearCookies();
 
     cy.visit('/login');
     cy.get('[data-testid=login-email]').type(email);
-    cy.get('[data-testid=login-password]').type('pass1234');
+    cy.get('[data-testid=login-password]').type('Pass1234!');
     cy.get('[data-testid=login-submit]').click();
-    cy.url({ timeout: 15000 }).should('include', '/dashboard');
+    cy.url().should('include', '/dashboard');
   });
 });

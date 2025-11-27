@@ -4,10 +4,10 @@ const register = () => {
   cy.visit('/register');
   cy.get('[data-testid=register-email]').type(uniqueEmail());
   cy.get('[data-testid=register-currency]').clear().type('USD');
-  cy.get('[data-testid=register-password]').type('pass1234');
-  cy.get('[data-testid=register-confirm-password]').type('pass1234');
+  cy.get('[data-testid=register-password]').type('Pass1234!');
+  cy.get('[data-testid=register-confirm-password]').type('Pass1234!');
   cy.get('[data-testid=register-submit]').click();
-  cy.url({ timeout: 15000 }).should('include', '/dashboard');
+  cy.url().should('include', '/dashboard');
 };
 
 const createAccount = (name: string, type: string, initial: number) => {
@@ -46,13 +46,11 @@ describe('Transactions & Reports', () => {
     createTransaction('INCOME', 50, 'Bonus');
     createTransaction('EXPENSE', 20, 'Fee');
 
-    // Accounts balance: 100 + 50 - 20 = 130
     cy.visit('/accounts');
     cy.contains('[data-testid^=account-row-Main]', 'Main')
       .find('[data-testid=account-balance]')
       .should('contain', '130');
 
-    // Dashboard totals
     cy.visit('/dashboard');
     cy.get('[data-testid=dashboard-total-incomes]').should('contain', '50');
     cy.get('[data-testid=dashboard-total-expenses]').should('contain', '20');
