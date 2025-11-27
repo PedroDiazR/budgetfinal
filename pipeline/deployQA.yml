@@ -127,40 +127,39 @@ stages:
         pool:
           vmImage: 'ubuntu-latest'
         steps:
-      - checkout: self
+          - checkout: self
 
-      # 1) Esperar a que el FRONT de QA esté respondiendo
-      - script: |
-          set -e
+          # 1) Esperar a que el FRONT de QA esté respondiendo
+          - script: |
+              set -e
 
-          FRONT_URL="https://$(WebAppFrontNameContainersQA).azurewebsites.net"
+              FRONT_URL="https://$(WebAppFrontNameContainersQA).azurewebsites.net"
 
-          echo "Waiting for QA frontend to be reachable at $FRONT_URL ..."
+              echo "Waiting for QA frontend to be reachable at $FRONT_URL ..."
 
-          # Hasta ~5 minutos (15 * 20s)
-          for i in {1..15}; do
-            echo "Attempt $i ..."
-            # Usamos curl silencioso, fallando en códigos != 2xx
-            if curl -fsS "$FRONT_URL" > /dev/null 2>&1; then
-              echo "✅ Frontend is up!"
-              exit 0
-            fi
-            echo "Frontend not ready yet, sleeping 20 seconds..."
-            sleep 20
-          done
+              # Hasta ~5 minutos (15 * 20s)
+              for i in {1..15}; do
+                echo "Attempt $i ..."
+                if curl -fsS "$FRONT_URL" > /dev/null 2>&1; then
+                  echo "✅ Frontend is up!"
+                  exit 0
+                fi
+                echo "Frontend not ready yet, sleeping 20 seconds..."
+                sleep 20
+              done
 
-          echo "❌ Frontend did not become ready in time"
-          exit 1
-        displayName: 'Wait for QA frontend to be up'
+              echo "❌ Frontend did not become ready in time"
+              exit 1
+            displayName: 'Wait for QA frontend to be up'
 
-      - task: NodeTool@0
-        displayName: 'Use Node $(nodeVersion)'
-        inputs:
-          versionSpec: '$(nodeVersion)'
+          - task: NodeTool@0
+            displayName: 'Use Node $(nodeVersion)'
+            inputs:
+              versionSpec: '$(nodeVersion)'
 
-      - script: |
-          set -e
-          npm ci
-          npx cypress run --config baseUrl=https://$(WebAppFrontNameContainersQA).azurewebsites.net
-        workingDirectory: '$(frontPath)'
-        displayName: 'Run Cypress against QA'
+          - script: |
+              set -e
+              npm ci
+              npx cypress run --config baseUrl=https://$(WebAppFrontNameContainersQA).azurewebsites.net
+            workingDirectory: '$(frontPath)'
+            displayName: 'Run Cypress against QA'
