@@ -115,7 +115,10 @@ stages:
                 az webapp config appsettings set \
                   --name $(WebAppFrontNameContainersQA) \
                   --resource-group $(ResourceGroupName) \
-                  --settings API_URL="$(API_URL_QA)" WEBSITES_PORT=3000
+                  --settings \
+                    API_URL="$(API_URL_QA)" \
+                    NEXT_PUBLIC_API_BASE_URL="$(API_URL_QA)" \
+                    WEBSITES_PORT=3000
 
       - job: E2ETestsQA
         displayName: 'Run Cypress E2E against QA'
@@ -124,14 +127,40 @@ stages:
         pool:
           vmImage: 'ubuntu-latest'
         steps:
-          - checkout: self
-          - task: NodeTool@0
-            displayName: 'Use Node $(nodeVersion)'
-            inputs:
-              versionSpec: '$(nodeVersion)'
-          - script: |
-              set -e
-              npm ci
-              npx cypress run --config baseUrl=https://$(WebAppFrontNameContainersQA).azurewebsites.net
-            workingDirectory: '$(frontPath)'
-            displayName: 'Run Cypress against QA'
+      - checkout: self
+
+      # 1) Esperar a que el FRONT de QA esté respondiendo
+      - script: |
+          set -e
+
+          FRONT_URL="https://$(WebAppFrontNameContainersQA).azurewebsites.net"
+
+          echo "Waiting for QA frontend to be reachable at $FRONT_URL ..."
+
+          # Hasta ~5 minutos (15 * 20s)
+          for i in {1..15}; do
+            echo "Attempt $i ..."
+            # Usamos curl silencioso, fallando en códigos != 2xx
+            if curl -fsS "$FRONT_URL" > /dev/null 2>&1; then
+              echo "✅ Frontend is up!"
+              exit 0
+            fi
+            echo "Frontend not ready yet, sleeping 20 seconds..."
+            sleep 20
+          done
+
+          echo "❌ Frontend did not become ready in time"
+          exit 1
+        displayName: 'Wait for QA frontend to be up'
+
+      - task: NodeTool@0
+        displayName: 'Use Node $(nodeVersion)'
+        inputs:
+          versionSpec: '$(nodeVersion)'
+
+      - script: |
+          set -e
+          npm ci
+          npx cypress run --config baseUrl=https://$(WebAppFrontNameContainersQA).azurewebsites.net
+        workingDirectory: '$(frontPath)'
+        displayName: 'Run Cypress against QA'
