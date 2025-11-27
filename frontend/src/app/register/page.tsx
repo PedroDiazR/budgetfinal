@@ -15,8 +15,8 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
-  const allowedCurrencies = ['ARS', 'USD', 'CAD', 'AUD', 'EUR', 'CHF', 'GBP', 'JPY', 'CNH', 'INR'];
+
+  const allowedCurrencies = ["ARS", "USD", "CAD", "AUD", "EUR", "CHF", "GBP", "JPY", "CNH", "INR"];
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
@@ -29,7 +29,7 @@ export default function RegisterPage() {
     setError(null);
 
     if (!allowedCurrencies.includes(currency.trim().toUpperCase())) {
-      setError('Select a valid currency (ARS, USD, EUR, etc.).');
+      setError("Select a valid currency (ARS, USD, EUR, etc.).");
       return;
     }
 
@@ -72,14 +72,12 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
-            >
+            <label htmlFor="email" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Email
             </label>
             <input
               id="email"
+              data-testid="register-email"
               type="email"
               autoComplete="email"
               required
@@ -90,14 +88,12 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label
-              htmlFor="currency"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
-            >
+            <label htmlFor="currency" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Currency (e.g. USD, EUR)
             </label>
             <input
               id="currency"
+              data-testid="register-currency"
               type="text"
               required
               value={currency}
@@ -107,14 +103,12 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
-            >
+            <label htmlFor="password" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Password
             </label>
             <input
               id="password"
+              data-testid="register-password"
               type="password"
               autoComplete="new-password"
               required
@@ -125,14 +119,12 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label
-              htmlFor="confirmPassword"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
-            >
+            <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Confirm password
             </label>
             <input
               id="confirmPassword"
+              data-testid="register-confirm-password"
               type="password"
               autoComplete="new-password"
               required
@@ -143,11 +135,14 @@ export default function RegisterPage() {
           </div>
 
           {error && (
-            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            <p data-testid="register-error" className="text-sm text-red-600 dark:text-red-400">
+              {error}
+            </p>
           )}
 
           <button
             type="submit"
+            data-testid="register-submit"
             disabled={submitting}
             className="mt-2 inline-flex w-full items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:opacity-70"
           >

@@ -101,9 +101,6 @@ export default function DashboardPage() {
     color: item.color ?? "#64748b",
   }));
 
-
-
-
   return (
     <ProtectedRoute>
       <AppShell>
@@ -123,7 +120,9 @@ export default function DashboardPage() {
         </div>
 
         {error && (
-          <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>
+          <p className="mt-3 text-sm text-red-600 dark:text-red-400">
+            {error}
+          </p>
         )}
 
         {/* Summary cards */}
@@ -132,7 +131,10 @@ export default function DashboardPage() {
             <p className="text-xs font-medium uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
               Total incomes (this month)
             </p>
-            <p className="mt-2 text-2xl font-semibold text-emerald-800 dark:text-emerald-200">
+            <p
+              className="mt-2 text-2xl font-semibold text-emerald-800 dark:text-emerald-200"
+              data-testid="dashboard-total-incomes"
+            >
               {currency && <span className="mr-1 text-base">{currency}</span>}
               {formatAmount(report?.total_incomes)}
             </p>
@@ -142,7 +144,10 @@ export default function DashboardPage() {
             <p className="text-xs font-medium uppercase tracking-wide text-red-700 dark:text-red-300">
               Total expenses (this month)
             </p>
-            <p className="mt-2 text-2xl font-semibold text-red-800 dark:text-red-200">
+            <p
+              className="mt-2 text-2xl font-semibold text-red-800 dark:text-red-200"
+              data-testid="dashboard-total-expenses"
+            >
               {currency && <span className="mr-1 text-base">{currency}</span>}
               {formatAmount(report?.total_expenses)}
             </p>
@@ -152,7 +157,10 @@ export default function DashboardPage() {
             <p className="text-xs font-medium uppercase tracking-wide text-slate-300">
               Net balance (this month)
             </p>
-            <p className="mt-2 text-2xl font-semibold">
+            <p
+              className="mt-2 text-2xl font-semibold"
+              data-testid="dashboard-net-balance"
+            >
               {currency && <span className="mr-1 text-base">{currency}</span>}
               {formatAmount(report?.net_balance)}
             </p>
@@ -175,23 +183,30 @@ export default function DashboardPage() {
               <div className="space-y-2">
                 {categoriesToShow.map((item) => {
                   const amountLabel = formatAmount(item.total_expenses);
+                  const rowId = item.category_id ?? 0;
+
                   return (
                     <div
-                      key={item.category_id}
+                      key={rowId}
+                      data-testid={`category-row-${rowId}`}
                       className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-800/60"
                     >
                       <div className="flex items-center gap-2">
                         <span
                           className="inline-block h-3 w-3 rounded-full border border-slate-300 dark:border-slate-600"
                           style={{
-                            backgroundColor: item.color ?? "rgba(148,163,184,0.5)",
+                            backgroundColor:
+                              item.color ?? "rgba(148,163,184,0.5)",
                           }}
                         />
                         <span className="text-sm text-slate-800 dark:text-slate-100">
                           {item.name}
                         </span>
                       </div>
-                      <div className="text-sm font-medium text-red-700 dark:text-red-300">
+                      <div
+                        className="text-sm font-medium text-red-700 dark:text-red-300"
+                        data-testid="category-net"
+                      >
                         {currency && (
                           <span className="mr-1 text-xs font-normal text-slate-500 dark:text-slate-400">
                             {currency}
@@ -210,7 +225,6 @@ export default function DashboardPage() {
             </p>
           )}
         </section>
-
       </AppShell>
     </ProtectedRoute>
   );

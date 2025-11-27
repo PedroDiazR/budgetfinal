@@ -65,6 +65,7 @@ export default function LoginPage() {
             </label>
             <input
               id="email"
+              data-testid="login-email"
               type="email"
               autoComplete="email"
               required
@@ -83,6 +84,7 @@ export default function LoginPage() {
             </label>
             <input
               id="password"
+              data-testid="login-password"
               type="password"
               autoComplete="current-password"
               required
@@ -93,11 +95,14 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            <p data-testid="login-error" className="text-sm text-red-600 dark:text-red-400">
+              {error}
+            </p>
           )}
 
           <button
             type="submit"
+            data-testid="login-submit"
             disabled={submitting}
             className="mt-2 inline-flex w-full items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:opacity-70"
           >

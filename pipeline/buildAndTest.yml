@@ -2,12 +2,17 @@ stages:
   - stage: Build
     displayName: 'Build backend and frontend'
     jobs:
-      - job: BuildJob
-        displayName: 'Build Django backend and Next.js frontend'
+      # ==========================
+      # Job 1: BACKEND (Django)
+      # ==========================
+      - job: BackendBuildAndTest
+        displayName: 'Backend - Django tests & coverage'
         pool:
           vmImage: 'ubuntu-latest'
         steps:
-          # Backend (Django)
+          - checkout: self
+            fetchDepth: 0
+
           - task: UsePythonVersion@0
             displayName: 'Use Python $(pythonVersion)'
             inputs:
@@ -17,18 +22,19 @@ stages:
               python -m pip install --upgrade pip
               pip install -r requirements.txt
               python -m pip install coverage unittest-xml-reporting
+
               python manage.py check
 
-              export TEST_OUTPUT_DIR=test-results
-
+              # Tests + XML reports con xmlrunner
               coverage run manage.py test \
                 --testrunner=xmlrunner.extra.djangotestrunner.XMLTestRunner \
                 --verbosity 2 --noinput
 
+              # coverage
               coverage xml -o coverage.xml
               coverage html
             workingDirectory: '$(backPath)'
-            displayName: 'Install backend dependencies and run Django checks'
+            displayName: 'Install backend dependencies and run Django checks & tests'
 
           - task: PublishTestResults@2
             displayName: 'Publish backend test results'
@@ -40,11 +46,22 @@ stages:
           - task: PublishCodeCoverageResults@2
             displayName: 'Publish backend coverage'
             inputs:
-              codeCoverageTool: Cobertura
-              summaryFileLocation: '$(Build.SourcesDirectory)/$(backPath)/coverage.xml'
-              reportDirectory: '$(Build.SourcesDirectory)/$(backPath)/htmlcov'
+              codeCoverageTool: 'Cobertura'
+              summaryFileLocation: '$(backPath)/coverage.xml'
+              reportDirectory: '$(backPath)/htmlcov'
+              failIfCoverageEmpty: true
 
-          # Frontend (Next.js)
+      # ==========================
+      # Job 2: FRONTEND (Next.js)
+      # ==========================
+      - job: FrontendBuildAndTest
+        displayName: 'Frontend - Jest tests & coverage'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - checkout: self
+            fetchDepth: 0
+
           - task: NodeTool@0
             displayName: 'Use Node $(nodeVersion)'
             inputs:
@@ -52,13 +69,21 @@ stages:
 
           - script: |
               npm ci
+              # jest-junit solo para este job
               npm install --no-save jest-junit
-              npm run test -- --runInBand --ci --coverage --coverageReporters=cobertura --reporters=default --reporters=jest-junit
+
+              # Tests con coverage + junit
+              npm run test -- --runInBand --ci \
+                --coverage --coverageReporters=cobertura \
+                --reporters=default --reporters=jest-junit
+
+              # Build de Next.js
               npm run build
             workingDirectory: '$(frontPath)'
-            displayName: 'Install frontend dependencies and build Next.js'
+            displayName: 'Install frontend dependencies, run Jest tests & build Next.js'
             env:
-              JEST_JUNIT_OUTPUT_DIR: '$(System.DefaultWorkingDirectory)/frontend/test-results'
+              # Salida de jest-junit relativa a $(frontPath)
+              JEST_JUNIT_OUTPUT_DIR: 'test-results'
               JEST_JUNIT_OUTPUT_NAME: 'junit-frontend.xml'
               JEST_JUNIT_SUITE_NAME: 'frontend-tests'
 
@@ -66,12 +91,13 @@ stages:
             displayName: 'Publish frontend test results'
             inputs:
               testResultsFormat: 'JUnit'
-              testResultsFiles: '$(System.DefaultWorkingDirectory)/frontend/test-results/junit-frontend.xml'
+              testResultsFiles: '$(frontPath)/test-results/junit-frontend.xml'
               failTaskOnFailedTests: true
 
           - task: PublishCodeCoverageResults@2
             displayName: 'Publish frontend coverage'
             inputs:
-              codeCoverageTool: Cobertura
-              summaryFileLocation: '$(Build.SourcesDirectory)/$(frontPath)/coverage/cobertura-coverage.xml'
-              reportDirectory: '$(Build.SourcesDirectory)/$(frontPath)/coverage'
+              codeCoverageTool: 'Cobertura'
+              summaryFileLocation: '$(frontPath)/coverage/cobertura-coverage.xml'
+              reportDirectory: '$(frontPath)/coverage'
+              failIfCoverageEmpty: false

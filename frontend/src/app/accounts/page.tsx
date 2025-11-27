@@ -42,10 +42,7 @@ export default function AccountsPage() {
     try {
       setError(null);
       setLoading(true);
-      const [accs, sums] = await Promise.all([
-        getAccounts(),
-        getAccountSummaries(),
-      ]);
+      const [accs, sums] = await Promise.all([getAccounts(), getAccountSummaries()]);
       setAccounts(accs);
       setSummaries(sums);
     } catch (err) {
@@ -158,16 +155,12 @@ export default function AccountsPage() {
         <div className="mt-4 grid gap-6 md:grid-cols-[2fr,1fr]">
           <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                Your accounts
-              </h2>
-              {loading && (
-                <span className="text-xs text-slate-500">Loading...</span>
-              )}
+              <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Your accounts</h2>
+              {loading && <span className="text-xs text-slate-500">Loading...</span>}
             </div>
 
             {error && (
-              <p className="mt-2 text-sm text-red-600 dark:text-red-400">
+              <p data-testid="account-error" className="mt-2 text-sm text-red-600 dark:text-red-400">
                 {error}
               </p>
             )}
@@ -180,9 +173,7 @@ export default function AccountsPage() {
                     <th className="px-2 py-2 font-medium">Type</th>
                     <th className="px-2 py-2 font-medium">Initial</th>
                     <th className="px-2 py-2 font-medium">Current</th>
-                    <th className="px-2 py-2 font-medium text-right">
-                      Actions
-                    </th>
+                    <th className="px-2 py-2 font-medium text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -190,10 +181,7 @@ export default function AccountsPage() {
                     const summary = summaryById.get(account.id);
                     if (editingId === account.id) {
                       return (
-                        <tr
-                          key={account.id}
-                          className="border-b border-slate-100 dark:border-slate-800"
-                        >
+                        <tr key={account.id} className="border-b border-slate-100 dark:border-slate-800">
                           <td className="px-2 py-2">
                             <input
                               className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-900"
@@ -205,11 +193,7 @@ export default function AccountsPage() {
                             <select
                               className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-900"
                               value={editingType}
-                              onChange={(e) =>
-                                setEditingType(
-                                  e.target.value as "BANK" | "CASH"
-                                )
-                              }
+                              onChange={(e) => setEditingType(e.target.value as "BANK" | "CASH")}
                             >
                               <option value="BANK">Bank</option>
                               <option value="CASH">Cash</option>
@@ -220,19 +204,12 @@ export default function AccountsPage() {
                               type="number"
                               className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-900"
                               value={editingInitialBalance}
-                              onChange={(e) =>
-                                setEditingInitialBalance(e.target.value)
-                              }
+                              onChange={(e) => setEditingInitialBalance(e.target.value)}
                             />
                           </td>
-                          <td className="px-2 py-2">
-                            {summary ? Number(summary.current_balance).toFixed(2) : "-"}
-                          </td>
+                          <td className="px-2 py-2">{summary ? Number(summary.current_balance).toFixed(2) : "-"}</td>
                           <td className="px-2 py-2 text-right">
-                            <form
-                              onSubmit={handleEditSubmit}
-                              className="inline-flex gap-2"
-                            >
+                            <form onSubmit={handleEditSubmit} className="inline-flex gap-2">
                               <button
                                 type="submit"
                                 disabled={submitting}
@@ -254,19 +231,12 @@ export default function AccountsPage() {
                     }
 
                     return (
-                      <tr
-                        key={account.id}
-                        className="border-b border-slate-100 text-sm dark:border-slate-800"
-                      >
+                      <tr key={account.id} data-testid={`account-row-${account.name}`} className="border-b border-slate-100 text-sm dark:border-slate-800">
                         <td className="px-2 py-2">{account.name}</td>
-                        <td className="px-2 py-2">
-                          {account.type === "BANK" ? "Bank" : "Cash"}
-                        </td>
-                        <td className="px-2 py-2">
-                            {Number(account.initial_balance).toFixed(2)}
-                        </td>
-                        <td className="px-2 py-2">
-                            {summary ? Number(summary.current_balance).toFixed(2) : "-"}
+                        <td className="px-2 py-2">{account.type === "BANK" ? "Bank" : "Cash"}</td>
+                        <td className="px-2 py-2">{Number(account.initial_balance).toFixed(2)}</td>
+                        <td className="px-2 py-2" data-testid="account-balance">
+                          {summary ? Number(summary.current_balance).toFixed(2) : "-"}
                         </td>
                         <td className="px-2 py-2 text-right text-xs">
                           <button
@@ -288,10 +258,7 @@ export default function AccountsPage() {
 
                   {!loading && accounts.length === 0 && (
                     <tr>
-                      <td
-                        colSpan={5}
-                        className="px-2 py-4 text-center text-xs text-slate-500"
-                      >
+                      <td colSpan={5} className="px-2 py-4 text-center text-xs text-slate-500">
                         No accounts yet. Create your first one on the right.
                       </td>
                     </tr>
@@ -302,19 +269,14 @@ export default function AccountsPage() {
           </section>
 
           <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-              New account
-            </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Add a bank or cash account with an initial balance.
-            </p>
+            <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">New account</h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Add a bank or cash account with an initial balance.</p>
 
             <form onSubmit={handleCreate} className="mt-4 space-y-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-200">
-                  Name
-                </label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-200">Name</label>
                 <input
+                  data-testid="account-name"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -323,14 +285,11 @@ export default function AccountsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-200">
-                  Type
-                </label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-200">Type</label>
                 <select
+                  data-testid="account-type"
                   value={type}
-                  onChange={(e) =>
-                    setType(e.target.value as "BANK" | "CASH")
-                  }
+                  onChange={(e) => setType(e.target.value as "BANK" | "CASH")}
                   className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
                 >
                   <option value="BANK">Bank</option>
@@ -339,10 +298,9 @@ export default function AccountsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-200">
-                  Initial balance
-                </label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-200">Initial balance</label>
                 <input
+                  data-testid="account-initial-balance"
                   type="number"
                   step="0.01"
                   value={initialBalance}
@@ -353,6 +311,7 @@ export default function AccountsPage() {
 
               <button
                 type="submit"
+                data-testid="account-submit"
                 disabled={submitting}
                 className="mt-2 inline-flex w-full items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white shadow hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:opacity-70"
               >

@@ -16,9 +16,8 @@ import {
   TransactionPayload,
   TransactionType,
   updateTransaction,
-  deleteTransaction, 
+  deleteTransaction,
 } from "@/lib/apiClient";
-
 
 interface FilterState {
   start_date: string;
@@ -27,7 +26,6 @@ interface FilterState {
   category_id: string;
   type: "" | TransactionType;
 }
-
 
 export default function TransactionsPageClient() {
   const router = useRouter();
@@ -79,8 +77,7 @@ export default function TransactionsPageClient() {
     if (nextFilters.start_date) params.set("start_date", nextFilters.start_date);
     if (nextFilters.end_date) params.set("end_date", nextFilters.end_date);
     if (nextFilters.account_id) params.set("account_id", nextFilters.account_id);
-    if (nextFilters.category_id)
-      params.set("category_id", nextFilters.category_id);
+    if (nextFilters.category_id) params.set("category_id", nextFilters.category_id);
     if (nextFilters.type) params.set("type", nextFilters.type);
     const query = params.toString();
     router.push(query ? `/transactions?${query}` : "/transactions");
@@ -143,69 +140,68 @@ export default function TransactionsPageClient() {
     void loadData(cleared);
   };
 
-    const startEdit = (tx: Transaction) => {
+  const startEdit = (tx: Transaction) => {
     setEditingId(tx.id);
     setEditingCategoryId(tx.category ? String(tx.category) : "");
     setEditingType(tx.type);
     setEditingAmount(String(tx.amount));
     setEditingDescription(tx.description || "");
-    };
+  };
 
-    const cancelEdit = () => {
+  const cancelEdit = () => {
     setEditingId(null);
     setEditingCategoryId("");
     setEditingType("EXPENSE");
     setEditingAmount("");
     setEditingDescription("");
-    };
+  };
 
-    const handleEditSave = async () => {
+  const handleEditSave = async () => {
     if (!editingId) return;
 
     setUpdating(true);
     setError(null);
 
     try {
-        await updateTransaction(editingId, {
+      await updateTransaction(editingId, {
         category: editingCategoryId ? Number(editingCategoryId) : null,
         type: editingType,
         amount: Number(editingAmount || 0),
         description: editingDescription || "",
-        });
+      });
 
-        cancelEdit();
-        await loadData(filters);
+      cancelEdit();
+      await loadData(filters);
     } catch (err) {
-        if (err instanceof ApiClientError) {
+      if (err instanceof ApiClientError) {
         setError(err.message);
-        } else {
+      } else {
         setError("Failed to update transaction");
-        }
+      }
     } finally {
-        setUpdating(false);
+      setUpdating(false);
     }
-    };
+  };
 
-    const handleDelete = async (id: number) => {
+  const handleDelete = async (id: number) => {
     if (!confirm("Delete this transaction?")) return;
 
     setUpdating(true);
     setError(null);
 
     try {
-        await deleteTransaction(id);
-        await loadData(filters);
+      await deleteTransaction(id);
+      await loadData(filters);
     } catch (err) {
-        if (err instanceof ApiClientError) {
+      if (err instanceof ApiClientError) {
         setError(err.message);
-        } else {
+      } else {
         setError("Failed to delete transaction");
-        }
+      }
     } finally {
-        setUpdating(false);
+      setUpdating(false);
     }
-    };
-
+  };
 
   const handleCreateTransaction = async (e: FormEvent) => {
     e.preventDefault();
@@ -244,63 +240,44 @@ export default function TransactionsPageClient() {
       <AppShell>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-2xl font-semibold">Transactions</h1>
-          {loading && (
-            <span className="text-xs text-slate-500">Loading...</span>
-          )}
+          {loading && <span className="text-xs text-slate-500">Loading...</span>}
         </div>
 
         {error && (
-          <p className="mt-2 text-sm text-red-600 dark:text-red-400">
+          <p data-testid="tx-error" className="mt-2 text-sm text-red-600 dark:text-red-400">
             {error}
           </p>
         )}
 
         <section className="mt-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-            Filters
-          </h2>
+          <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Filters</h2>
 
-          <form
-            onSubmit={handleApplyFilters}
-            className="mt-3 grid gap-3 text-xs md:grid-cols-5"
-          >
+          <form onSubmit={handleApplyFilters} className="mt-3 grid gap-3 text-xs md:grid-cols-5">
             <div>
-              <label className="block font-medium text-slate-700 dark:text-slate-200">
-                Start date
-              </label>
+              <label className="block font-medium text-slate-700 dark:text-slate-200">Start date</label>
               <input
                 type="date"
                 value={filters.start_date}
-                onChange={(e) =>
-                  handleFilterChange({ start_date: e.target.value })
-                }
+                onChange={(e) => handleFilterChange({ start_date: e.target.value })}
                 className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
               />
             </div>
 
             <div>
-              <label className="block font-medium text-slate-700 dark:text-slate-200">
-                End date
-              </label>
+              <label className="block font-medium text-slate-700 dark:text-slate-200">End date</label>
               <input
                 type="date"
                 value={filters.end_date}
-                onChange={(e) =>
-                  handleFilterChange({ end_date: e.target.value })
-                }
+                onChange={(e) => handleFilterChange({ end_date: e.target.value })}
                 className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
               />
             </div>
 
             <div>
-              <label className="block font-medium text-slate-700 dark:text-slate-200">
-                Account
-              </label>
+              <label className="block font-medium text-slate-700 dark:text-slate-200">Account</label>
               <select
                 value={filters.account_id}
-                onChange={(e) =>
-                  handleFilterChange({ account_id: e.target.value })
-                }
+                onChange={(e) => handleFilterChange({ account_id: e.target.value })}
                 className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
               >
                 <option value="">All</option>
@@ -313,14 +290,10 @@ export default function TransactionsPageClient() {
             </div>
 
             <div>
-              <label className="block font-medium text-slate-700 dark:text-slate-200">
-                Category
-              </label>
+              <label className="block font-medium text-slate-700 dark:text-slate-200">Category</label>
               <select
                 value={filters.category_id}
-                onChange={(e) =>
-                  handleFilterChange({ category_id: e.target.value })
-                }
+                onChange={(e) => handleFilterChange({ category_id: e.target.value })}
                 className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
               >
                 <option value="">All</option>
@@ -333,9 +306,7 @@ export default function TransactionsPageClient() {
             </div>
 
             <div>
-              <label className="block font-medium text-slate-700 dark:text-slate-200">
-                Type
-              </label>
+              <label className="block font-medium text-slate-700 dark:text-slate-200">Type</label>
               <select
                 value={filters.type}
                 onChange={(e) =>
@@ -359,10 +330,7 @@ export default function TransactionsPageClient() {
               >
                 Clear
               </button>
-              <button
-                type="submit"
-                className="rounded bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-700"
-              >
+              <button type="submit" className="rounded bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-700">
                 Apply
               </button>
             </div>
@@ -371,13 +339,11 @@ export default function TransactionsPageClient() {
 
         <section className="mt-4 grid gap-6 md:grid-cols-[2fr,1fr]">
           <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-              Transactions
-            </h2>
+            <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Transactions</h2>
             <div className="mt-3 overflow-x-auto">
               <table className="min-w-full text-left text-xs">
                 <thead>
-                    <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wide text-slate-500 dark:border-slate-800">
+                  <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wide text-slate-500 dark:border-slate-800">
                     <th className="px-2 py-2 font-medium">Date</th>
                     <th className="px-2 py-2 font-medium">Account</th>
                     <th className="px-2 py-2 font-medium">Category</th>
@@ -385,192 +351,152 @@ export default function TransactionsPageClient() {
                     <th className="px-2 py-2 font-medium text-right">Amount</th>
                     <th className="px-2 py-2 font-medium">Description</th>
                     <th className="px-2 py-2 font-medium text-right">Actions</th>
-                    </tr>
+                  </tr>
                 </thead>
                 <tbody>
-                    {transactions.map((tx) => {
+                  {transactions.map((tx) => {
                     const account = accountById.get(tx.account);
-                    const category =
-                        tx.category != null ? categoryById.get(tx.category) : null;
+                    const category = tx.category != null ? categoryById.get(tx.category) : null;
                     const isIncome = tx.type === "INCOME";
 
-                    // editing row
                     if (editingId === tx.id) {
-                        return (
-                        <tr
-                            key={tx.id}
-                            className="border-b border-slate-100 text-xs dark:border-slate-800"
-                        >
-                            <td className="px-2 py-2">
-                            {new Date(tx.date).toLocaleDateString()}
-                            </td>
-                            <td className="px-2 py-2">
-                            {account ? account.name : "-"}
-                            </td>
-                            <td className="px-2 py-2">
+                      return (
+                        <tr key={tx.id} className="border-b border-slate-100 text-xs dark:border-slate-800">
+                          <td className="px-2 py-2">{new Date(tx.date).toLocaleDateString()}</td>
+                          <td className="px-2 py-2">{account ? account.name : "-"}</td>
+                          <td className="px-2 py-2">
                             <select
-                                value={editingCategoryId}
-                                onChange={(e) => setEditingCategoryId(e.target.value)}
-                                className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                              value={editingCategoryId}
+                              onChange={(e) => setEditingCategoryId(e.target.value)}
+                              className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
                             >
-                                <option value="">Uncategorized</option>
-                                {categories.map((c) => (
+                              <option value="">Uncategorized</option>
+                              {categories.map((c) => (
                                 <option key={c.id} value={c.id}>
-                                    {c.name}
+                                  {c.name}
                                 </option>
-                                ))}
+                              ))}
                             </select>
-                            </td>
-                            <td className="px-2 py-2">
+                          </td>
+                          <td className="px-2 py-2">
                             <select
-                                value={editingType}
-                                onChange={(e) =>
-                                setEditingType(e.target.value as TransactionType)
-                                }
-                                className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                              value={editingType}
+                              onChange={(e) => setEditingType(e.target.value as TransactionType)}
+                              className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
                             >
-                                <option value="INCOME">Income</option>
-                                <option value="EXPENSE">Expense</option>
+                              <option value="INCOME">Income</option>
+                              <option value="EXPENSE">Expense</option>
                             </select>
-                            </td>
-                            <td className="px-2 py-2">
+                          </td>
+                          <td className="px-2 py-2">
                             <input
-                                type="number"
-                                step="0.01"
-                                value={editingAmount}
-                                onChange={(e) => setEditingAmount(e.target.value)}
-                                className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                              type="number"
+                              step="0.01"
+                              value={editingAmount}
+                              onChange={(e) => setEditingAmount(e.target.value)}
+                              className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
                             />
-                            </td>
-                            <td className="px-2 py-2">
+                          </td>
+                          <td className="px-2 py-2">
                             <input
-                                value={editingDescription}
-                                onChange={(e) => setEditingDescription(e.target.value)}
-                                className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                              value={editingDescription}
+                              onChange={(e) => setEditingDescription(e.target.value)}
+                              className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
                             />
-                            </td>
-                            <td className="px-2 py-2 text-right text-[11px]">
+                          </td>
+                          <td className="px-2 py-2 text-right text-[11px]">
                             <button
-                                onClick={handleEditSave}
-                                disabled={updating}
-                                className="mr-2 rounded bg-emerald-600 px-2 py-1 text-[11px] font-medium text-white hover:bg-emerald-700 disabled:opacity-70"
+                              onClick={handleEditSave}
+                              disabled={updating}
+                              className="mr-2 rounded bg-emerald-600 px-2 py-1 text-[11px] font-medium text-white hover:bg-emerald-700 disabled:opacity-70"
                             >
-                                Save
+                              Save
                             </button>
                             <button
-                                type="button"
-                                onClick={cancelEdit}
-                                className="rounded border border-slate-300 px-2 py-1 text-[11px] text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+                              type="button"
+                              onClick={cancelEdit}
+                              className="rounded border border-slate-300 px-2 py-1 text-[11px] text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
-                                Cancel
+                              Cancel
                             </button>
-                            </td>
+                          </td>
                         </tr>
-                        );
+                      );
                     }
+
                     return (
-                        <tr
-                        key={tx.id}
-                        className="border-b border-slate-100 text-xs dark:border-slate-800"
-                        >
+                      <tr key={tx.id} className="border-b border-slate-100 text-xs dark:border-slate-800">
+                        <td className="px-2 py-2">{new Date(tx.date).toLocaleDateString()}</td>
+                        <td className="px-2 py-2">{account ? account.name : "-"}</td>
                         <td className="px-2 py-2">
-                            {new Date(tx.date).toLocaleDateString()}
-                        </td>
-                        <td className="px-2 py-2">
-                            {account ? account.name : "-"}
-                        </td>
-                        <td className="px-2 py-2">
-                            {category ? (
+                          {category ? (
                             <span className="inline-flex items-center gap-1">
-                                <span
-                                className="inline-block h-2 w-2 rounded-full"
-                                style={{ backgroundColor: category.color }}
-                                />
-                                {category.name}
+                              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} />
+                              {category.name}
                             </span>
-                            ) : (
+                          ) : (
                             <span className="text-slate-400">Uncategorized</span>
-                            )}
+                          )}
                         </td>
                         <td className="px-2 py-2">
-                            {isIncome ? (
+                          {isIncome ? (
                             <span className="rounded bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-                                Income
+                              Income
                             </span>
-                            ) : (
+                          ) : (
                             <span className="rounded bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-900/40 dark:text-red-300">
-                                Expense
+                              Expense
                             </span>
-                            )}
+                          )}
                         </td>
                         <td className="px-2 py-2 text-right">
-                            <span
+                          <span
                             className={
-                                "font-medium " +
-                                (isIncome
-                                ? "text-emerald-600 dark:text-emerald-300"
-                                : "text-red-600 dark:text-red-300")
+                              "font-medium " + (isIncome ? "text-emerald-600 dark:text-emerald-300" : "text-red-600 dark:text-red-300")
                             }
-                            >
+                          >
                             {isIncome ? "+" : "-"}
                             {Number(tx.amount).toFixed(2)}
-                            </span>
+                          </span>
                         </td>
-                        <td className="px-2 py-2">
-                            {tx.description || (
-                            <span className="text-slate-400">—</span>
-                            )}
-                        </td>
+                        <td className="px-2 py-2">{tx.description || <span className="text-slate-400">—</span>}</td>
                         <td className="px-2 py-2 text-right text-[11px]">
-                            <button
-                            className="mr-2 rounded border border-slate-300 px-2 py-1 hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800"
-                            onClick={() => startEdit(tx)}
-                            >
+                          <button className="mr-2 rounded border border-slate-300 px-2 py-1 hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800" onClick={() => startEdit(tx)}>
                             Edit
-                            </button>
-                            <button
+                          </button>
+                          <button
                             className="rounded border border-red-500 px-2 py-1 text-red-600 hover:bg-red-50 dark:border-red-400 dark:text-red-400 dark:hover:bg-red-950/40"
                             onClick={() => handleDelete(tx.id)}
                             disabled={updating}
-                            >
+                          >
                             Delete
-                            </button>
+                          </button>
                         </td>
-                        </tr>
+                      </tr>
                     );
-                    })}
+                  })}
 
-                    {!loading && transactions.length === 0 && (
+                  {!loading && transactions.length === 0 && (
                     <tr>
-                        <td
-                        colSpan={7}
-                        className="px-2 py-4 text-center text-xs text-slate-500"
-                        >
+                      <td colSpan={7} className="px-2 py-4 text-center text-xs text-slate-500">
                         No transactions for the selected filters.
-                        </td>
+                      </td>
                     </tr>
-                    )}
+                  )}
                 </tbody>
-                </table>
-
+              </table>
             </div>
           </div>
 
           <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-              New transaction
-            </h2>
+            <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">New transaction</h2>
 
-            <form
-              onSubmit={handleCreateTransaction}
-              className="mt-4 space-y-3 text-xs"
-            >
+            <form onSubmit={handleCreateTransaction} className="mt-4 space-y-3 text-xs">
               <div>
-                <label className="block font-medium text-slate-700 dark:text-slate-200">
-                  Account
-                </label>
+                <label className="block font-medium text-slate-700 dark:text-slate-200">Account</label>
                 <select
                   required
+                  data-testid="tx-account"
                   value={createAccountId}
                   onChange={(e) => setCreateAccountId(e.target.value)}
                   className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
@@ -585,10 +511,9 @@ export default function TransactionsPageClient() {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 dark:text-slate-200">
-                  Category (optional)
-                </label>
+                <label className="block font-medium text-slate-700 dark:text-slate-200">Category (optional)</label>
                 <select
+                  data-testid="tx-category"
                   value={createCategoryId}
                   onChange={(e) => setCreateCategoryId(e.target.value)}
                   className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
@@ -604,14 +529,11 @@ export default function TransactionsPageClient() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-700 dark:text-slate-200">
-                    Type
-                  </label>
+                  <label className="block font-medium text-slate-700 dark:text-slate-200">Type</label>
                   <select
+                    data-testid="tx-type"
                     value={createType}
-                    onChange={(e) =>
-                      setCreateType(e.target.value as TransactionType)
-                    }
+                    onChange={(e) => setCreateType(e.target.value as TransactionType)}
                     className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
                   >
                     <option value="INCOME">Income</option>
@@ -620,10 +542,9 @@ export default function TransactionsPageClient() {
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 dark:text-slate-200">
-                    Amount
-                  </label>
+                  <label className="block font-medium text-slate-700 dark:text-slate-200">Amount</label>
                   <input
+                    data-testid="tx-amount"
                     type="number"
                     step="0.01"
                     required
@@ -635,10 +556,9 @@ export default function TransactionsPageClient() {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 dark:text-slate-200">
-                  Date
-                </label>
+                <label className="block font-medium text-slate-700 dark:text-slate-200">Date</label>
                 <input
+                  data-testid="tx-date"
                   type="datetime-local"
                   value={createDate}
                   onChange={(e) => setCreateDate(e.target.value)}
@@ -647,10 +567,9 @@ export default function TransactionsPageClient() {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 dark:text-slate-200">
-                  Description (optional)
-                </label>
+                <label className="block font-medium text-slate-700 dark:text-slate-200">Description (optional)</label>
                 <input
+                  data-testid="tx-description"
                   value={createDescription}
                   onChange={(e) => setCreateDescription(e.target.value)}
                   className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
@@ -659,6 +578,7 @@ export default function TransactionsPageClient() {
 
               <button
                 type="submit"
+                data-testid="tx-submit"
                 disabled={creating}
                 className="mt-2 inline-flex w-full items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white shadow hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:opacity-70"
               >
