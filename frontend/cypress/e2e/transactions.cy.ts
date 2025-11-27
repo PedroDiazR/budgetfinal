@@ -1,10 +1,5 @@
 import { uniqueEmail } from '../support/utils';
 
-const setupUserAndAccount = () => {
-  register();
-  createAccount('Main', 'BANK', 100);
-};
-
 const register = () => {
   cy.visit('/register');
   cy.get('[data-testid=register-email]').type(uniqueEmail());
@@ -12,7 +7,7 @@ const register = () => {
   cy.get('[data-testid=register-password]').type('pass1234');
   cy.get('[data-testid=register-confirm-password]').type('pass1234');
   cy.get('[data-testid=register-submit]').click();
-  cy.url().should('include', '/dashboard');
+  cy.url({ timeout: 15000 }).should('include', '/dashboard');
 };
 
 const createAccount = (name: string, type: string, initial: number) => {
@@ -22,6 +17,11 @@ const createAccount = (name: string, type: string, initial: number) => {
   cy.get('[data-testid=account-initial-balance]').clear().type(String(initial));
   cy.get('[data-testid=account-submit]').click();
   cy.contains('[data-testid^=account-row-' + name + ']', name).should('be.visible');
+};
+
+const setupUserAndAccount = () => {
+  register();
+  createAccount('Main', 'BANK', 100);
 };
 
 const createTransaction = (type: 'INCOME' | 'EXPENSE', amount: number, description: string) => {
@@ -58,10 +58,6 @@ describe('Transactions & Reports', () => {
     cy.get('[data-testid=dashboard-total-expenses]').should('contain', '20');
     cy.get('[data-testid=dashboard-net-balance]').should('contain', '30');
 
-    // Category breakdown
-    cy.get('[data-testid^=category-row]')
-      .first()
-      .find('[data-testid=category-net]')
-      .should('exist');
+    cy.get('[data-testid^=category-row]').first().find('[data-testid=category-net]').should('exist');
   });
 });

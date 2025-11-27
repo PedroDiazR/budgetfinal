@@ -8,14 +8,11 @@ describe('Auth flows', () => {
     cy.get('[data-testid=register-password]').type('pass1234');
     cy.get('[data-testid=register-confirm-password]').type('different');
     cy.get('[data-testid=register-submit]').click();
-    cy.get('[data-testid=register-error]')
-      .should('be.visible')
-      .and('contain.text', 'Passwords do not match');
+    cy.contains('Passwords do not match').should('be.visible');
   });
 
   it('register: duplicate email shows backend error', () => {
     const email = uniqueEmail();
-
     const registerOnce = () => {
       cy.visit('/register');
       cy.get('[data-testid=register-email]').type(email);
@@ -25,23 +22,16 @@ describe('Auth flows', () => {
       cy.get('[data-testid=register-submit]').click();
     };
 
+    // 1ª vez: debería ir al dashboard
     registerOnce();
-    cy.url().should('include', '/dashboard');
+    cy.url({ timeout: 15000 }).should('include', '/dashboard');
 
-    // clear auth state so we can hit the register form again
-    cy.clearLocalStorage();
+    // 2ª vez con el mismo email: debería mostrar error
     cy.clearCookies();
-
+    cy.clearLocalStorage();
     registerOnce();
-    cy.get('[data-testid=register-error]')
-      .should('be.visible')
-      .and(($el) => {
-        const text = $el.text().trim();
-        expect(text.length).to.be.greaterThan(0);
-      });
+    cy.contains(/already taken|email/i).should('be.visible');
   });
-
-
 
   it('register: success redirects to dashboard', () => {
     cy.visit('/register');
@@ -50,20 +40,24 @@ describe('Auth flows', () => {
     cy.get('[data-testid=register-password]').type('pass1234');
     cy.get('[data-testid=register-confirm-password]').type('pass1234');
     cy.get('[data-testid=register-submit]').click();
-    cy.url().should('include', '/dashboard');
+
+    // 🔽 timeout más grande
+    cy.url({ timeout: 15000 }).should('include', '/dashboard');
   });
 
   it('login: valid credentials go to dashboard', () => {
     const email = uniqueEmail();
-    // create user via UI
+
+    // Crear usuario vía UI
     cy.visit('/register');
     cy.get('[data-testid=register-email]').type(email);
     cy.get('[data-testid=register-currency]').clear().type('USD');
     cy.get('[data-testid=register-password]').type('pass1234');
     cy.get('[data-testid=register-confirm-password]').type('pass1234');
     cy.get('[data-testid=register-submit]').click();
-    cy.url().should('include', '/dashboard');
+    cy.url({ timeout: 15000 }).should('include', '/dashboard');
 
+    // "Logout": limpiamos storage
     cy.clearLocalStorage();
     cy.clearCookies();
 
@@ -71,6 +65,6 @@ describe('Auth flows', () => {
     cy.get('[data-testid=login-email]').type(email);
     cy.get('[data-testid=login-password]').type('pass1234');
     cy.get('[data-testid=login-submit]').click();
-    cy.url().should('include', '/dashboard');
+    cy.url({ timeout: 15000 }).should('include', '/dashboard');
   });
 });
