@@ -66,7 +66,7 @@ describe('RegisterPage', () => {
     await user.clear(currencyInput);
     await user.type(currencyInput, 'EUR');
     await user.type(screen.getByLabelText(/^password$/i), 'pass1234');
-    await user.type(screen.getByLabelText(/confirm password/i), 'pass12345');
+    await user.type(screen.getByLabelText(/confirm password/i), 'pass1234');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     await waitFor(() => {

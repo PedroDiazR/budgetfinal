@@ -141,14 +141,14 @@ stages:
               for i in {1..15}; do
                 echo "Attempt $i ..."
                 if curl -fsS "$FRONT_URL" > /dev/null 2>&1; then
-                  echo "✅ Frontend is up!"
+                  echo "Frontend is up!"
                   exit 0
                 fi
                 echo "Frontend not ready yet, sleeping 20 seconds..."
                 sleep 20
               done
 
-              echo "❌ Frontend did not become ready in time"
+              echo "Frontend did not become ready in time"
               exit 1
             displayName: 'Wait for QA frontend to be up'
 
