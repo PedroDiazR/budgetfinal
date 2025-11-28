@@ -6,7 +6,7 @@ const registerAndLogin = () => {
   cy.get('[data-testid=register-email]').type(email);
   cy.get('[data-testid=register-currency]').clear().type('USD');
   cy.get('[data-testid=register-password]').type('Pass1234!');
-  cy.get('[data-testid=register-confirm-password]').type('Pass12345!');
+  cy.get('[data-testid=register-confirm-password]').type('Pass1234!');
   cy.get('[data-testid=register-submit]').click();
 
   // con defaultCommandTimeout=30000 alcanza
