@@ -46,7 +46,7 @@ class TransactionModelTests(TestCase):
             amount=Decimal("20.00"),
             date=timezone.now(),
         )
-        self.assertEqual(tx.signed_amount, Decimal("-10.00"))
+        self.assertEqual(tx.signed_amount, Decimal("-20.00"))
 
 
 class AccountModelTests(TestCase):
